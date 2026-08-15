@@ -1,0 +1,26 @@
+---
+
+version: '3'
+
+silent: true
+
+includes:
+  go:
+    taskfile: ../tooling/taskfiles/go.yml
+    flatten: true
+
+tasks:
+  lint:
+    desc: Run all linters
+    cmds:
+      - task: lint-go
+
+  fuzz:
+    desc: Run every fuzz target for 30 seconds each
+    cmds:
+      - |
+        for target in $(grep -rhoE 'func (Fuzz[A-Za-z0-9_]+)' --include='*_test.go' . | awk '{print $2}'); do
+          pkg=$(grep -rl "func ${target}(" --include='*_test.go' . | head -1 | xargs dirname)
+          echo "fuzzing ${target} in ${pkg}"
+          go test -run '^$' -fuzz "^${target}$" -fuzztime 30s "./${pkg}"
+        done
