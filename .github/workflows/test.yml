@@ -23,5 +23,5 @@ jobs:
     with:
       coverage-threshold: 90
     secrets:
-      REPO_ACCESS_APP_ID: ${{ secrets.REPO_ACCESS_APP_ID }}
+      REPO_ACCESS_APP_CLIENT_ID: ${{ secrets.REPO_ACCESS_APP_CLIENT_ID }}
       REPO_ACCESS_APP_PRIVATE_KEY: ${{ secrets.REPO_ACCESS_APP_PRIVATE_KEY }}
