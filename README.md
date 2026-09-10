@@ -29,23 +29,23 @@ global viper state, and second loggers.
 
 ```go
 var cfg = config.New("MYAPP", func(v *viper.Viper) {
-	v.SetDefault("server.port", 4743)
+    v.SetDefault("server.port", 4743)
 })
 
 func main() {
-	logger, err := logging.New(logging.Options{Level: cfg.GetString("log.level")})
-	if err != nil {
-		log.Fatal(err)
-	}
-	slog.SetDefault(logger)
+    logger, err := logging.New(logging.Options{Level: cfg.GetString("log.level")})
+    if err != nil {
+        log.Fatal(err)
+    }
+    slog.SetDefault(logger)
 
-	root := cli.NewRoot("myapp", "Does the thing")
-	root.AddCommand(serveCommand())
-	// NewRoot silences cobra's own error printing, so main reports once.
-	if err := root.ExecuteContext(ctx); err != nil {
-		fmt.Fprintln(os.Stderr, err)
-		os.Exit(1)
-	}
+    root := cli.NewRoot("myapp", "Does the thing")
+    root.AddCommand(serveCommand())
+    // NewRoot silences cobra's own error printing, so main reports once.
+    if err := root.ExecuteContext(context.Background()); err != nil {
+        fmt.Fprintln(os.Stderr, err)
+        os.Exit(1)
+    }
 }
 ```
 
@@ -65,8 +65,8 @@ go build -ldflags "\
 ## Development
 
 Taskfile only: `task test`, `task lint`, `task fuzz`, `task cover`. The lint
-config is the fleet's shared `golangci.yml`; the dotenv parser's fuzz corpus
-replays on every `go test`.
+config is the fleet's shared `golangci.yml`; the fuzz corpus for the dotenv
+parser replays on every `go test`.
 
 ## Consumers
 
