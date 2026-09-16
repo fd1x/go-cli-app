@@ -31,6 +31,7 @@ permissions:
 
 jobs:
   test:
+    name: test
     uses: fd1x/.github/.github/workflows/go-test.yml@main
     with:
       coverage-threshold: 90
