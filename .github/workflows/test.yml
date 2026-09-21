@@ -32,7 +32,7 @@ permissions:
 jobs:
   test:
     name: test
-    uses: fd1x/.github/.github/workflows/go-test.yml@e61d59f75dd80634050830b544b793795b823d3c  # v20260918-1
+    uses: fd1x/.github/.github/workflows/go-test.yml@9a7a83aca763148dc8099875357be62c80691637  # v20260921-1
     with:
       coverage-threshold: 90
     secrets:
