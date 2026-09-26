@@ -40,7 +40,7 @@ jobs:
     # having linted nothing. Correct on the merits too — Dependabot only edits
     # manifests and lockfiles, which carry no prose.
     if: ${{ github.actor != 'dependabot[bot]' }}
-    uses: fd1x/.github/.github/workflows/vale.yml@cafc41645fbe5790f2ee7ae9fbb5e4ac9109f2f4  # v20260925-5
+    uses: fd1x/.github/.github/workflows/vale.yml@959e126375cd2612c8413d0b1be33a959f47e43f  # v20260926-2
     # Passed explicitly, never left to the reusable's default: drift would change
     # what gets linted with nothing in review showing it.
     with:
