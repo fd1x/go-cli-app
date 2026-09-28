@@ -21,4 +21,4 @@ permissions:
 jobs:
   superlinter:
     name: superlinter
-    uses: fd1x/.github/.github/workflows/superlinter-frontend.yml@e03772049fcf1f7823ed6d5d99f5505bfcc3f1da  # v20260928-3
+    uses: fd1x/.github/.github/workflows/superlinter-frontend.yml@d1bb60b7dfe180a050cded8dd94760b2325b7a02  # v20260928-10
