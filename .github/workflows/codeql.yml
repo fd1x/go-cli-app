@@ -40,7 +40,7 @@ jobs:
       actions: read
       contents: read
       security-events: write
-    uses: fd1x/.github/.github/workflows/codeql-go.yml@51ee911cb58f1b2b9c7fae7fcf2dd93f91676b6f  # v20261004-1
+    uses: fd1x/.github/.github/workflows/codeql-go.yml@d27a86af1bed26c34e134a942545779654a25db2  # v20261006-1
     secrets:
       REPO_ACCESS_APP_CLIENT_ID: ${{ secrets.REPO_ACCESS_APP_CLIENT_ID }}
       REPO_ACCESS_APP_PRIVATE_KEY: ${{ secrets.REPO_ACCESS_APP_PRIVATE_KEY }}
