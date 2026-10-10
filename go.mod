@@ -1,8 +1,6 @@
 module github.com/fd1x/go-cli-app
 
-go 1.27.1
-
-toolchain go1.27.2
+go 1.27.2
 
 require (
 	github.com/spf13/cobra v1.10.2
