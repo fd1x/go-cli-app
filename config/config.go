@@ -1,4 +1,4 @@
-// Package config is the house viper bootstrap: environment-first
+// Package config is a viper bootstrap: environment-first
 // configuration with a per-application prefix, loud failures that name the
 // variable the operator must set, and an optional dotenv file for local
 // development that fills gaps without overriding the platform.
@@ -31,7 +31,7 @@ type Config struct {
 	prefix string
 }
 
-// New returns a Config wired to the house conventions: SetEnvPrefix,
+// New returns a Config wired for environment-first lookup: SetEnvPrefix,
 // dot-to-underscore key mapping, AutomaticEnv, then the defaults callback.
 func New(prefix string, defaults func(v *viper.Viper)) *Config {
 	v := viper.New()

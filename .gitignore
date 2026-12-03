@@ -1,4 +1,4 @@
-# Coverage artefacts from `task cover` (see ../tooling/taskfiles/go.yml).
+# Coverage artefacts from `task cover`.
 coverage.out
 coverage.html
 

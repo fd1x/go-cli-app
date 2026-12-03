@@ -1,75 +1,114 @@
 # go-cli-app
 
-The bootstrap every FD1x Go binary starts from: one way to build a root
-command, read configuration, log, and report a version. Consumers wire these
-four packages in `main` and keep their own code free of cobra boilerplate,
-global viper state, and second loggers.
+[![Go Reference](https://pkg.go.dev/badge/github.com/fd1x/go-cli-app.svg)](https://pkg.go.dev/github.com/fd1x/go-cli-app)
+
+A small bootstrap for Go command-line applications and services: one way to build a root command, read configuration from the environment, log with `log/slog`, and report a version. Wire the four packages in `main` and keep the rest of the program free of cobra boilerplate, global viper state and a second logger.
+
+## Install
+
+```sh
+go get github.com/fd1x/go-cli-app@latest
+```
+
+Requires Go 1.27.4 or later.
 
 ## Packages
 
-- **`cli`** — the house cobra skeleton. `cli.NewRoot(name, short)` returns a
-  root with errors returned to `main` exactly once, no usage dump on a failed
-  subcommand, and a `version` subcommand wired to `buildinfo`.
-- **`config`** — the house viper bootstrap. `config.New(prefix, defaults)`
-  wires the env prefix, dot-to-underscore key mapping, and `AutomaticEnv`;
-  `RequireString` fails loudly naming the exact variable an operator must
-  set; `LoadEnvFile` fills gaps from an optional dotenv file without
-  overriding the platform. Defaults never encode deployment-specific values
-  — `ForbiddenDefaults` lets a test enforce that.
-- **`logging`** — the house slog bootstrap: structured JSON to stdout, with
-  a `ContextAttrs` hook so applications can enrich every record from the
-  request context (trace correlation) without this package taking a tracing
-  dependency.
-- **`buildinfo`** — build metadata injected at link time. Stamp
-  `Version`, `Commit`, and `Date` via `-ldflags`; unstamped builds report
-  `dev`, and `CacheToken` gives static assets a cache-busting token that is
-  stable per release and fresh per dev restart.
+- **[`cli`](https://pkg.go.dev/github.com/fd1x/go-cli-app/cli)**: `cli.NewRoot(name, short)` returns a cobra root that returns errors to `main` exactly once,
+  does not dump usage on a failed subcommand, and has a `version` subcommand wired to `buildinfo`. See [`cli/example_test.go`](cli/example_test.go).
+- **[`config`](https://pkg.go.dev/github.com/fd1x/go-cli-app/config)**: `config.New(prefix, defaults)` wires a viper instance for environment-first lookup (`server.port` reads `MYAPP_SERVER_PORT`).
+  `RequireString` fails naming the exact variable to set, `LoadEnvFile` fills gaps from an optional dotenv file without overriding the environment,
+  and `ForbiddenDefaults` lets a test prove no default encodes a deployment-specific value. See [`config/example_test.go`](config/example_test.go).
+- **[`logging`](https://pkg.go.dev/github.com/fd1x/go-cli-app/logging)**: `logging.New(opts)` returns a JSON (or text) `*slog.Logger`. The `ContextAttrs` hook enriches every record from the request context,
+  such as trace correlation, without this package taking a tracing dependency. See [`logging/example_test.go`](logging/example_test.go).
+- **[`buildinfo`](https://pkg.go.dev/github.com/fd1x/go-cli-app/buildinfo)**: `Version`, `Commit` and `Date`, stamped at link time. Unstamped builds report `dev`;
+  `CacheToken` gives static assets a cache-busting token that is stable per release and fresh per dev restart. See [`buildinfo/example_test.go`](buildinfo/example_test.go).
+
+The examples are `Example` test functions, so `go test` compiles them and checks their output.
 
 ## Usage
 
 ```go
-var cfg = config.New("MYAPP", func(v *viper.Viper) {
-    v.SetDefault("server.port", 4743)
-})
+package main
+
+import (
+    "context"
+    "fmt"
+    "log/slog"
+    "os"
+
+    "github.com/spf13/cobra"
+    "github.com/spf13/viper"
+
+    "github.com/fd1x/go-cli-app/cli"
+    "github.com/fd1x/go-cli-app/config"
+    "github.com/fd1x/go-cli-app/logging"
+)
 
 func main() {
-    logger, err := logging.New(logging.Options{Level: cfg.GetString("log.level")})
-    if err != nil {
-        log.Fatal(err)
-    }
-    slog.SetDefault(logger)
-
-    root := cli.NewRoot("myapp", "Does the thing")
-    root.AddCommand(serveCommand())
-    // NewRoot silences cobra's own error printing, so main reports once.
-    if err := root.ExecuteContext(context.Background()); err != nil {
+    if err := run(); err != nil {
         fmt.Fprintln(os.Stderr, err)
         os.Exit(1)
     }
 }
+
+func run() error {
+    if _, err := config.LoadEnvFile("MYAPP"); err != nil {
+        return err
+    }
+    cfg := config.New("MYAPP", func(v *viper.Viper) {
+        v.SetDefault("server.port", 8080)
+        v.SetDefault("log.level", "info")
+    })
+
+    logger, err := logging.New(logging.Options{Level: cfg.GetString("log.level")})
+    if err != nil {
+        return err
+    }
+    slog.SetDefault(logger)
+
+    root := cli.NewRoot("myapp", "Does the thing")
+    root.AddCommand(&cobra.Command{
+        Use:   "serve",
+        Short: "Run the server",
+        RunE: func(cmd *cobra.Command, _ []string) error {
+            slog.InfoContext(cmd.Context(), "listening", "port", cfg.GetInt("server.port"))
+            return nil
+        },
+    })
+    return root.ExecuteContext(context.Background())
+}
 ```
 
-Every setting is reachable as `MYAPP_<KEY>` in the environment; `server.port`
-reads `MYAPP_SERVER_PORT`. Runnable examples live in the `cli`, `config`, and
-`logging` packages' `example_test.go` files.
-
-Stamping:
+Stamp the version at build time:
 
 ```sh
 go build -ldflags "\
-  -X github.com/fd1x/go-cli-app/buildinfo.Version=v20260101-1 \
+  -X github.com/fd1x/go-cli-app/buildinfo.Version=v1.2.3 \
   -X github.com/fd1x/go-cli-app/buildinfo.Commit=$(git rev-parse --short HEAD) \
   -X github.com/fd1x/go-cli-app/buildinfo.Date=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 ```
 
-## Development
+## Versioning
 
-Taskfile only: `task test`, `task lint`, `task fuzz`, `task cover`. The lint
-config is the fleet's shared `golangci.yml`; the fuzz corpus for the dotenv
-parser replays on every `go test`.
+Releases are tagged with semantic versions. Until `v1.0.0`, a minor release may change the API; pin a version in `go.mod` and read the release notes before upgrading. The minimum Go version is the one in `go.mod` (currently Go 1.27.4).
 
-## Consumers
+## Contributing
 
-Every FD1x Go binary.
-The adoption pattern for new binaries is documented in
-the meta repo's `GO-STANDARDS.md`.
+Issues and pull requests are welcome. Run the checks through [Task](https://taskfile.dev):
+
+```sh
+task test   # tests with the race detector, including the examples
+task lint   # gofmt, go vet and golangci-lint
+task fuzz   # every fuzz target for 30 seconds each
+```
+
+Tests use [testify](https://github.com/stretchr/testify) (`require` for fatal checks, `assert` for soft ones). The fuzz corpus for the dotenv parser in `config/testdata` replays on every `go test`. [`AGENTS.md`](AGENTS.md) lists the conventions the code follows.
+
+## Security
+
+Please report vulnerabilities privately as described in [SECURITY.md](SECURITY.md), not in a public issue.
+
+## Licence
+
+Apache License 2.0. See [LICENSE](LICENSE).

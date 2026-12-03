@@ -3,6 +3,7 @@ package config_test
 import (
 	"fmt"
 	"os"
+	"path/filepath"
 
 	"github.com/spf13/viper"
 
@@ -13,7 +14,7 @@ func ExampleNew() {
 	// One Config per application, wired once in main. Every setting is
 	// reachable as MYAPP_<KEY> in the environment; dots become underscores.
 	// (Unset here so the verified output stays hermetic under any runner.)
-	os.Unsetenv("MYAPP_SERVER_PORT")
+	defer unsetEnv("MYAPP_SERVER_PORT")()
 	cfg := config.New("MYAPP", func(v *viper.Viper) {
 		v.SetDefault("server.port", 4743)
 	})
@@ -26,7 +27,7 @@ func ExampleNew() {
 }
 
 func ExampleConfig_RequireString() {
-	os.Unsetenv("MYAPP_GITHUB_TOKEN")
+	defer unsetEnv("MYAPP_GITHUB_TOKEN")()
 	cfg := config.New("MYAPP", nil)
 
 	// The error names the variable the operator must set, never the
@@ -47,4 +48,46 @@ func ExampleForbiddenDefaults() {
 	fmt.Println(violations)
 	// Output:
 	// [api.url contains "example.com"]
+}
+
+func ExampleLoadEnvFile() {
+	dir, err := os.MkdirTemp("", "envfile")
+	must(err)
+	defer func() { must(os.RemoveAll(dir)) }()
+
+	path := filepath.Join(dir, "local.env")
+	must(os.WriteFile(path, []byte("MYAPP_LOG_LEVEL=debug\n"), 0o600))
+
+	// MYAPP_ENV_FILE points at the file; without it, ./.env is tried and a
+	// missing one is not an error. Variables already set always win.
+	defer unsetEnv("MYAPP_LOG_LEVEL")()
+	defer unsetEnv("MYAPP_ENV_FILE")()
+	must(os.Setenv("MYAPP_ENV_FILE", path))
+
+	_, err = config.LoadEnvFile("MYAPP")
+	must(err)
+	cfg := config.New("MYAPP", nil)
+	fmt.Println(cfg.GetString("log.level"))
+	// Output:
+	// debug
+}
+
+func must(err error) {
+	if err != nil {
+		panic(err)
+	}
+}
+
+// unsetEnv clears key and returns a func that restores its previous state,
+// so the examples neither see nor clobber the runner's environment.
+func unsetEnv(key string) func() {
+	prev, had := os.LookupEnv(key)
+	must(os.Unsetenv(key))
+	return func() {
+		if had {
+			must(os.Setenv(key, prev))
+			return
+		}
+		must(os.Unsetenv(key))
+	}
 }

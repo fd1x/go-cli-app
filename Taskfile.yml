@@ -4,6 +4,8 @@ version: '3'
 
 silent: true
 
+# The ../tooling includes exist only in the FD1x workspace. Every one is
+# optional, and test and lint fall back to plain Go tooling without them.
 includes:
   claude:
     taskfile: ../tooling/taskfiles/claude.yml
@@ -12,27 +14,73 @@ includes:
   go:
     taskfile: ../tooling/taskfiles/go.yml
     flatten: true
+    optional: true
+    excludes: [test]
+  workspace:
+    taskfile: ../tooling/taskfiles/go.yml
+    internal: true
+    optional: true
   prose:
     taskfile: ../tooling/taskfiles/prose.yml
     flatten: true
+    optional: true
   css:
     taskfile: ../tooling/taskfiles/css.yml
     flatten: true
+    optional: true
   js:
     taskfile: ../tooling/taskfiles/js.yml
     flatten: true
+    optional: true
   semgrep:
     taskfile: ../tooling/taskfiles/semgrep.yml
     flatten: true
+    optional: true
+
+vars:
+  WORKSPACE:
+    sh: test -f ../tooling/taskfiles/go.yml && echo true || echo false
 
 tasks:
+  test:
+    desc: Run the tests with the race detector (arguments after -- replace -count=1 ./...)
+    cmds:
+      - task: workspace:test
+        if: '{{eq .WORKSPACE "true"}}'
+      - cmd: go test -race {{.CLI_ARGS | default "-count=1 ./..."}}
+        if: '{{ne .WORKSPACE "true"}}'
+
   lint:
     desc: Run all linters
     cmds:
       - task: lint-go
+        if: '{{eq .WORKSPACE "true"}}'
       - task: lint-prose
+        if: '{{eq .WORKSPACE "true"}}'
       - task: lint-css
+        if: '{{eq .WORKSPACE "true"}}'
       - task: lint-js
+        if: '{{eq .WORKSPACE "true"}}'
+      - task: lint-standalone
+        if: '{{ne .WORKSPACE "true"}}'
+
+  lint-standalone:
+    internal: true
+    cmds:
+      - |
+        set -euo pipefail
+        unformatted="$(gofmt -l .)"
+        if [ -n "${unformatted}" ]; then
+          printf 'not gofmt-formatted:\n%s\n' "${unformatted}" >&2
+          exit 1
+        fi
+        go vet ./...
+        if command -v golangci-lint >/dev/null 2>&1; then
+          golangci-lint run ./...
+        else
+          echo "golangci-lint is not installed; see https://golangci-lint.run/welcome/install/" >&2
+          exit 1
+        fi
 
   fuzz:
     desc: Run every fuzz target for 30 seconds each

@@ -2,13 +2,14 @@ package logging_test
 
 import (
 	"context"
+	"fmt"
 	"log/slog"
 
 	"github.com/fd1x/go-cli-app/logging"
 )
 
 func ExampleNew() {
-	// The house logger: structured JSON to stdout. main installs it as the
+	// Structured JSON to stdout. main installs it as the
 	// process default; packages then log with the top-level slog functions
 	// and take no logger parameter.
 	logger, err := logging.New(logging.Options{Level: "info"})
@@ -42,3 +43,15 @@ func ExampleOptions_ContextAttrs() {
 type ctxKey int
 
 const requestIDKey ctxKey = iota
+
+func ExampleParseLevel() {
+	level, err := logging.ParseLevel("WARN")
+	fmt.Println(level, err)
+
+	// A typo fails at startup instead of silently logging at info.
+	_, err = logging.ParseLevel("verbose")
+	fmt.Println(err)
+	// Output:
+	// WARN <nil>
+	// unknown log level "verbose" (want debug, info, warn, or error)
+}

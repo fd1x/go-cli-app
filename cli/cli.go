@@ -1,5 +1,5 @@
-// Package cli is the house cobra skeleton: a root command with the standard
-// posture (silence cobra's usage-on-error noise) and a version subcommand
+// Package cli builds a cobra root command with a quiet error posture
+// (silence cobra's usage-on-error noise) and a version subcommand
 // wired to buildinfo. Applications add their own serve/check/etc.
 // subcommands to the returned root, and run it with ExecuteContext when
 // they want a signal context honoured.

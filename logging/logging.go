@@ -1,8 +1,8 @@
-// Package logging is the house slog bootstrap: structured JSON to stdout at
+// Package logging is a slog bootstrap: structured JSON to stdout at
 // a configured level, with the container platform doing collection. It adds
 // one extension point — ContextAttrs — so an application can enrich every
 // record from the request context (the canonical use is trace correlation:
-// injecting dd.trace_id and dd.span_id from an OpenTelemetry span) without
+// injecting trace_id and span_id from an OpenTelemetry span) without
 // this package taking a tracing dependency.
 package logging
 
@@ -37,7 +37,7 @@ type Options struct {
 	// Like any record attr, the injected attrs land inside whatever group
 	// the logger has open: a logger derived via WithGroup("detail") nests
 	// them under "detail". Correlation fields that must stay top-level
-	// (dd.trace_id and friends) should therefore be logged through loggers
+	// (trace_id and friends) should therefore be logged through loggers
 	// without open groups — which request loggers are.
 	ContextAttrs func(ctx context.Context) []slog.Attr
 }

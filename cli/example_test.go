@@ -9,7 +9,7 @@ import (
 )
 
 func ExampleNewRoot() {
-	// The house root: version subcommand wired to buildinfo, errors
+	// The root: version subcommand wired to buildinfo, errors
 	// returned to main exactly once, no usage dump on a failed subcommand.
 	root := cli.NewRoot("myapp", "Does the thing")
 	root.AddCommand(&cobra.Command{
