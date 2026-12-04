@@ -7,34 +7,15 @@ silent: true
 # The ../tooling includes exist only in the FD1x workspace. Every one is
 # optional, and test and lint fall back to plain Go tooling without them.
 includes:
-  claude:
-    taskfile: ../tooling/taskfiles/claude.yml
+  go-library-web:
+    taskfile: ../tooling/taskfiles/profiles/go-library-web.yml
     flatten: true
     optional: true
-  go:
-    taskfile: ../tooling/taskfiles/go.yml
-    flatten: true
-    optional: true
-    excludes: [test]
+    # This repo's own test and lint fall back to plain Go tooling, so they replace the profile's.
+    excludes: [test, lint]
   workspace:
     taskfile: ../tooling/taskfiles/go.yml
     internal: true
-    optional: true
-  prose:
-    taskfile: ../tooling/taskfiles/prose.yml
-    flatten: true
-    optional: true
-  css:
-    taskfile: ../tooling/taskfiles/css.yml
-    flatten: true
-    optional: true
-  js:
-    taskfile: ../tooling/taskfiles/js.yml
-    flatten: true
-    optional: true
-  semgrep:
-    taskfile: ../tooling/taskfiles/semgrep.yml
-    flatten: true
     optional: true
 
 vars:
