@@ -21,6 +21,8 @@ includes:
 vars:
   WORKSPACE:
     sh: test -f ../tooling/taskfiles/go.yml && echo true || echo false
+  # CI lints with this file; it is public, so a plain clone fetches the same one.
+  GOLANGCI_CONFIG_URL: https://raw.githubusercontent.com/fd1x/.github/main/golangci.yml
 
 tasks:
   test:
@@ -55,20 +57,8 @@ tasks:
           printf 'not gofmt-formatted:\n%s\n' "${unformatted}" >&2
           exit 1
         fi
-        go vet ./...
-        if command -v golangci-lint >/dev/null 2>&1; then
-          golangci-lint run ./...
-        else
-          echo "golangci-lint is not installed; see https://golangci-lint.run/welcome/install/" >&2
-          exit 1
-        fi
-
-  fuzz:
-    desc: Run every fuzz target for 30 seconds each
-    cmds:
-      - |
-        for target in $(grep -rhoE 'func (Fuzz[A-Za-z0-9_]+)' --include='*_test.go' . | awk '{print $2}'); do
-          pkg=$(grep -rl "func ${target}(" --include='*_test.go' . | head -1 | xargs dirname)
-          echo "fuzzing ${target} in ${pkg}"
-          go test -run '^$' -fuzz "^${target}$" -fuzztime 30s "./${pkg}"
-        done
+        dir="$(mktemp -d)"
+        trap 'rm -rf "${dir}"' EXIT
+        curl -fsSL '{{.GOLANGCI_CONFIG_URL}}' -o "${dir}/golangci.yml"
+        golangci-lint run --config "${dir}/golangci.yml" ./...
+        govulncheck ./...

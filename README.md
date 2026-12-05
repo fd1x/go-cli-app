@@ -99,8 +99,8 @@ Issues and pull requests are welcome. Run the checks through [Task](https://task
 
 ```sh
 task test   # tests with the race detector, including the examples
-task lint   # gofmt, go vet and golangci-lint
-task fuzz   # every fuzz target for 30 seconds each
+task lint   # gofmt, golangci-lint v2 (the config CI uses) and govulncheck
+task fuzz   # every fuzz target for 30 seconds each (needs ../tooling)
 ```
 
 Tests use [testify](https://github.com/stretchr/testify) (`require` for fatal checks, `assert` for soft ones). The fuzz corpus for the dotenv parser in `config/testdata` replays on every `go test`. [`AGENTS.md`](AGENTS.md) lists the conventions the code follows.
