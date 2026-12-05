@@ -13,7 +13,8 @@ Bootstrap for Go command-line applications and services: root command, configura
 
 **Always use Taskfile commands. Never run bare `go test`, `go build`, `golangci-lint`, or any build/test/lint command directly.** `task test`, `task lint`, `task fuzz` (30s per target; Go replays saved crashers during a normal `go test`, so CI catches regressions without a fuzzing step).
 
-The Taskfile includes shared task files from a sibling `../tooling` checkout when one exists and falls back to plain Go tooling (`go test -race`, `gofmt`, `go vet`, `golangci-lint` with its default config, which must be installed) when it does not. CI does not use the Taskfile.
+The Taskfile includes shared task files from a sibling `../tooling` checkout when one exists and falls back to plain Go tooling when it does not:
+`go test -race`, then `gofmt`, `golangci-lint` with the public `golangci.yml` CI uses (fetched from `fd1x/.github`) and `govulncheck`, which must be installed. `task fuzz` needs `../tooling`. CI does not use the Taskfile.
 
 ## Conventions
 
