@@ -10,7 +10,7 @@ A small bootstrap for Go command-line applications and services: one way to buil
 go get github.com/fd1x/go-cli-app@latest
 ```
 
-Requires Go 1.27.4 or later.
+Requires Go 1.27.5 or later.
 
 ## Packages
 
@@ -91,7 +91,7 @@ go build -ldflags "\
 
 ## Versioning
 
-Releases are tagged with semantic versions. Until `v1.0.0`, a minor release may change the API; pin a version in `go.mod` and read the release notes before upgrading. The minimum Go version is the one in `go.mod` (currently Go 1.27.4).
+Releases are tagged with semantic versions. Until `v1.0.0`, a minor release may change the API; pin a version in `go.mod` and read the release notes before upgrading. The minimum Go version is the one in `go.mod` (currently Go 1.27.5).
 
 ## Contributing
 
