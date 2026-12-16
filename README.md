@@ -1,18 +1,53 @@
 # go-cli-app
 
+> A small bootstrap for Go command-line applications and services: one way to build a root command, read configuration from the environment, log with `log/slog`, and report a version.
+
 [![Go Reference](https://pkg.go.dev/badge/github.com/fd1x/go-cli-app.svg)](https://pkg.go.dev/github.com/fd1x/go-cli-app)
 
-A small bootstrap for Go command-line applications and services: one way to build a root command, read configuration from the environment, log with `log/slog`, and report a version. Wire the four packages in `main` and keep the rest of the program free of cobra boilerplate, global viper state and a second logger.
+## Table of Contents
 
-## Install
+<!-- TOC -->
+- [go-cli-app](#go-cli-app)
+  - [Table of Contents](#table-of-contents)
+  - [Requirements](#requirements)
+    - [Development requirements](#development-requirements)
+  - [Usage](#usage)
+    - [Install](#install)
+    - [Packages](#packages)
+    - [Wiring in main](#wiring-in-main)
+    - [Versioning](#versioning)
+  - [Notes](#notes)
+    - [Contributing](#contributing)
+    - [Security](#security)
+  - [Author Information](#author-information)
+  - [License](#license)
+<!-- TOC -->
+
+## Requirements
+
+- Go `v1.27.5` or [newer](https://go.dev/dl/).
+
+### Development requirements
+
+- Task `v3.55.0` or [newer](https://taskfile.dev/docs/installation).
+- Go `v1.27.5` or [newer](https://go.dev/dl/), for `task test`.
+- golangci-lint `v2.16.0` or [newer](https://golangci-lint.run/welcome/install/), for `task lint`.
+- govulncheck `v1.11.0` or [newer](https://pkg.go.dev/golang.org/x/vuln/cmd/govulncheck), for `task lint`.
+- Vale `v3.32.0` or [newer](https://vale.sh/docs/install), for `task lint`.
+- Semgrep `v1.189.0` or [newer](https://semgrep.dev/docs/getting-started/quickstart), for `task lint-semgrep`, with `tooling` checked out beside this repository.
+- A `../tooling` checkout, for `task fuzz`.
+
+## Usage
+
+Wire the four packages in `main` and keep the rest of the program free of cobra boilerplate, global viper state and a second logger.
+
+### Install
 
 ```sh
 go get github.com/fd1x/go-cli-app@latest
 ```
 
-Requires Go 1.27.5 or later.
-
-## Packages
+### Packages
 
 - **[`cli`](https://pkg.go.dev/github.com/fd1x/go-cli-app/cli)**: `cli.NewRoot(name, short)` returns a cobra root that returns errors to `main` exactly once,
   does not dump usage on a failed subcommand, and has a `version` subcommand wired to `buildinfo`. See [`cli/example_test.go`](cli/example_test.go).
@@ -26,7 +61,7 @@ Requires Go 1.27.5 or later.
 
 The examples are `Example` test functions, so `go test` compiles them and checks their output.
 
-## Usage
+### Wiring in main
 
 ```go
 package main
@@ -89,11 +124,13 @@ go build -ldflags "\
   -X github.com/fd1x/go-cli-app/buildinfo.Date=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 ```
 
-## Versioning
+### Versioning
 
 Releases are tagged with semantic versions. Until `v1.0.0`, a minor release may change the API; pin a version in `go.mod` and read the release notes before upgrading. The minimum Go version is the one in `go.mod` (currently Go 1.27.5).
 
-## Contributing
+## Notes
+
+### Contributing
 
 Issues and pull requests are welcome. Run the checks through [Task](https://taskfile.dev):
 
@@ -105,10 +142,20 @@ task fuzz   # every fuzz target for 30 seconds each (needs ../tooling)
 
 Tests use [testify](https://github.com/stretchr/testify) (`require` for fatal checks, `assert` for soft ones). The fuzz corpus for the dotenv parser in `config/testdata` replays on every `go test`. [`AGENTS.md`](AGENTS.md) lists the conventions the code follows.
 
-## Security
+### Security
 
 Please report vulnerabilities privately as described in [SECURITY.md](SECURITY.md), not in a public issue.
 
-## Licence
+## Author Information
 
-Apache License 2.0. See [LICENSE](LICENSE).
+This module is maintained by the contributors listed on [GitHub](https://github.com/fd1x/go-cli-app/graphs/contributors).
+
+## License
+
+Licensed under the Apache License, Version 2.0 (the "License").
+
+You may obtain a copy of the License at [apache.org/licenses/LICENSE-2.0](https://www.apache.org/licenses/LICENSE-2.0).
+
+Unless required by applicable law or agreed to in writing, software distributed under the License is distributed on an _"AS IS"_ basis, without WARRANTIES or conditions of any kind, either express or implied.
+
+See the [License](LICENSE) for the specific language governing permissions and limitations under the License.
