@@ -34,7 +34,7 @@
 - golangci-lint `v2.16.0` or [newer](https://golangci-lint.run/welcome/install/), for `task lint`.
 - govulncheck `v1.11.0` or [newer](https://pkg.go.dev/golang.org/x/vuln/cmd/govulncheck), for `task lint`.
 - Vale `v3.32.0` or [newer](https://vale.sh/docs/install), for `task lint`.
-- Semgrep `v1.189.0` or [newer](https://semgrep.dev/docs/getting-started/quickstart), for `task semgrep`.
+- Semgrep `v1.189.0` or [newer](https://semgrep.dev/docs/getting-started/quickstart), for `task lint-semgrep`, with `tooling` checked out beside this repository.
 - A `../tooling` checkout, for `task fuzz`.
 
 ## Usage
@@ -154,8 +154,8 @@ This module is maintained by the contributors listed on [GitHub](https://github.
 
 Licensed under the Apache License, Version 2.0 (the "License").
 
-You may obtain a copy of the License at [apache.org/licenses/LICENSE-2.0](http://www.apache.org/licenses/LICENSE-2.0).
+You may obtain a copy of the License at [apache.org/licenses/LICENSE-2.0](https://www.apache.org/licenses/LICENSE-2.0).
 
 Unless required by applicable law or agreed to in writing, software distributed under the License is distributed on an _"AS IS"_ basis, without WARRANTIES or conditions of any kind, either express or implied.
 
-See the License for the specific language governing permissions and limitations under the License.
+See the [License](LICENSE) for the specific language governing permissions and limitations under the License.
