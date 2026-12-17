@@ -53,6 +53,7 @@ go get github.com/fd1x/go-cli-app@latest
   does not dump usage on a failed subcommand, and has a `version` subcommand wired to `buildinfo`. See [`cli/example_test.go`](cli/example_test.go).
 - **[`config`](https://pkg.go.dev/github.com/fd1x/go-cli-app/config)**: `config.New(prefix, defaults)` wires a viper instance for environment-first lookup (`server.port` reads `MYAPP_SERVER_PORT`).
   `RequireString` fails naming the exact variable to set, `LoadEnvFile` fills gaps from an optional dotenv file without overriding the environment,
+  `LoadYAMLFile` does the same from a YAML file of setting keys (`pull_interval: 15m` fills `MYAPP_PULL_INTERVAL`) and reports keys the application does not know,
   and `ForbiddenDefaults` lets a test prove no default encodes a deployment-specific value. See [`config/example_test.go`](config/example_test.go).
 - **[`logging`](https://pkg.go.dev/github.com/fd1x/go-cli-app/logging)**: `logging.New(opts)` returns a JSON (or text) `*slog.Logger`. The `ContextAttrs` hook enriches every record from the request context,
   such as trace correlation, without this package taking a tracing dependency. See [`logging/example_test.go`](logging/example_test.go).

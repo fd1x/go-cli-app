@@ -72,6 +72,29 @@ func ExampleLoadEnvFile() {
 	// debug
 }
 
+func ExampleLoadYAMLFile() {
+	dir, err := os.MkdirTemp("", "yamlfile")
+	must(err)
+	defer func() { must(os.RemoveAll(dir)) }()
+
+	path := filepath.Join(dir, "config.yaml")
+	must(os.WriteFile(path, []byte("orgs:\n  - one\n  - two\npull_interval: 15m\nhome: /elsewhere\n"), 0o600))
+
+	// Each known key fills MYAPP_<KEY> unless that variable is already set;
+	// a key outside the list is reported and left alone.
+	defer unsetEnv("MYAPP_ORGS")()
+	defer unsetEnv("MYAPP_PULL_INTERVAL")()
+	res, err := config.LoadYAMLFile("MYAPP", path, []string{"orgs", "pull_interval"})
+	must(err)
+
+	cfg := config.New("MYAPP", nil)
+	fmt.Println(cfg.GetStringSlice("orgs"), cfg.GetDuration("pull_interval"))
+	fmt.Println(res.Set, res.Unknown)
+	// Output:
+	// [one two] 15m0s
+	// [orgs pull_interval] [home]
+}
+
 func must(err error) {
 	if err != nil {
 		panic(err)

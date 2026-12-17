@@ -18,7 +18,7 @@ The Taskfile includes shared task files from a sibling `../tooling` checkout whe
 
 ## Conventions
 
-- **Dependency budget is the point.** `buildinfo` and `logging` are stdlib-only; `config` adds viper; `cli` adds cobra. Nothing else enters without the same justification an application would need.
+- **Dependency budget is the point.** `buildinfo` and `logging` are stdlib-only; `config` adds viper and `go.yaml.in/yaml/v3`, which viper already pulls in; `cli` adds cobra. Nothing else enters without the same justification an application would need.
 - **`log/slog` is the only logger.** The `ContextAttrs` hook exists so applications can inject trace correlation without this module taking a tracing dependency; do not add one here.
 - **No default encodes a deployment.** Protocol constants and operational timeouts may default; organization names, hostnames, repositories, and product names may not. `config.ForbiddenDefaults` is how applications pin this in their own tests.
 - **Errors name environment variables, not viper keys**; see `Config.EnvName`. An operator reads `MYAPP_GITHUB_TOKEN is required`, never `github.token is required`.
@@ -29,6 +29,8 @@ The Taskfile includes shared task files from a sibling `../tooling` checkout whe
 ## Known problems
 
 - `config.LoadEnvFile` fills gaps only: a value already set in the environment always wins over the dotenv file. Tests that need a clean slate must unset first (see `dotenv_test.go`).
+- `config.LoadYAMLFile` checks the whole file before setting anything, unlike `LoadEnvFile`, which stops at a bad line with the lines before it set. A list becomes its items joined with spaces, which `GetStringSlice` splits on whitespace, so an item holding whitespace is refused.
+  Values are read from the YAML node as written, never decoded, so `1.10` stays `1.10`. Errors name the key and line, never a value.
 - `parseEnvLine` deliberately does **no** variable expansion: a secret containing `$` must survive byte-for-byte.
 - `logging.New` never calls `slog.SetDefault`; applications opt in themselves.
 - `buildinfo.CacheToken` is process-stable but restart-variable in dev builds; that is its job, so do not cache it differently.
