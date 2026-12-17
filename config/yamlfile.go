@@ -58,6 +58,13 @@ func LoadYAMLFile(prefix, path string, known []string) (YAMLFile, error) {
 		return res, fmt.Errorf("%s: %w", path, err)
 	}
 
+	// The environment cannot hold a NUL; refused before anything is set, so the file stays all or nothing.
+	for _, e := range entries {
+		if strings.ContainsRune(e.value, 0) {
+			return res, fmt.Errorf("%s: %s: a value may not hold a NUL byte", path, e.key)
+		}
+	}
+
 	for _, e := range entries {
 		if known != nil && !slices.Contains(known, e.key) {
 			res.Unknown = append(res.Unknown, e.key)

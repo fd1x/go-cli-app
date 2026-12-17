@@ -180,3 +180,12 @@ func FuzzParseYAMLSettings(f *testing.F) {
 		}
 	})
 }
+
+func TestLoadYAMLFile_RefusesANULBeforeSettingAnything(t *testing.T) {
+	path := writeYAML(t, "region: eu\ntoken: \"a\\0b\"\n", "TESTAPP_REGION", "TESTAPP_TOKEN")
+
+	_, err := LoadYAMLFile("TESTAPP", path, nil)
+	require.ErrorContains(t, err, "token: a value may not hold a NUL byte")
+	_, set := os.LookupEnv("TESTAPP_REGION")
+	assert.False(t, set, "nothing is set when one value is refused")
+}
