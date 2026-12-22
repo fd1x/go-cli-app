@@ -32,7 +32,7 @@ includes:
 
 vars:
   WORKSPACE:
-    sh: test -f ../tooling/taskfiles/go.yml && echo true || echo false
+    sh: test -f ../tooling/taskfiles/go.yml && test -f ../tooling/taskfiles/markdown.yml && test -f ../tooling/taskfiles/shell.yml && test -f ../tooling/taskfiles/yaml.yml && echo true || echo false
   # CI lints with this file; it is public, so a plain clone fetches the same one.
   GOLANGCI_CONFIG_URL: https://raw.githubusercontent.com/fd1x/.github/main/golangci.yml
 
